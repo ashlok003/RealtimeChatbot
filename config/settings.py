@@ -19,37 +19,32 @@ load_dotenv()
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/2.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# SECRET_KEY = '2(i1qil&c(w+psp9p@0n39$e0+ashh(nr(5t6**jzanyg)jo$*'
+SECRET_KEY = os.getenv("SECRET_KEY")
+DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
 
-# # SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG = True
+# Hosts and security
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
 
-# ALLOWED_HOSTS = []
-
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
-DEBUG = os.getenv("DJANGO_DEBUG") == "True"
-
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",")
-
+# Qdrant, Groq, Embedding Model
 QDRANT_URL = os.getenv("QDRANT_URL")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION")
-print(QDRANT_URL,QDRANT_API_KEY,QDRANT_COLLECTION)
-
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-print(GROQ_API_KEY)
-
-REDIS_HOST = os.getenv("REDIS_HOST")
-REDIS_PORT = os.getenv("REDIS_PORT")
-REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")
-print(REDIS_HOST,REDIS_PORT,REDIS_PASSWORD)
-
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
-print(EMBEDDING_MODEL)
+
+
+# Redis
+REDIS_URL = os.getenv("REDIS_URL")
+REDIS_DEFAULT_PASS = os.getenv("REDIS_DEFAULT_PASS")
+
+# Optional: print for debug
+# print(QDRANT_URL, QDRANT_API_KEY, QDRANT_COLLECTION)
+# print(GROQ_API_KEY)
+# print(REDIS_URL, REDIS_DEFAULT_PASS)
+# print(EMBEDDING_MODEL)
 
 
 
@@ -152,3 +147,4 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/2.1/howto/static-files/
 
 STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')

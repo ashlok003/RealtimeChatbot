@@ -6,12 +6,7 @@ from sentence_transformers import SentenceTransformer
 from groq import Groq
 
 # Load redis client
-redis_client = redis.Redis(
-    host=settings.REDIS_HOST,
-    port=settings.REDIS_PORT,
-    password=settings.REDIS_PASSWORD,
-    decode_responses=True
-)
+redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
 
 # Qdrant
 qdrant = QdrantClient(
