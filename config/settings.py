@@ -68,6 +68,11 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
+# drf-spectacular: add /chatbot prefix to all schema paths
+SPECTACULAR_SETTINGS = {
+    'SCHEMA_PATH_PREFIX': '/chatbot',
+}
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
