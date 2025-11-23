@@ -68,11 +68,6 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
-# drf-spectacular: add /chatbot prefix to all schema paths
-SPECTACULAR_SETTINGS = {
-    'SCHEMA_PATH_PREFIX': '/chatbot',
-    'SERVE_ROOT': '/chatbot/api/docs/',
-}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -149,10 +144,13 @@ USE_L10N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/2.1/howto/static-files/
-
-STATIC_URL = '/static/'
+STATIC_URL = '/chatbot/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-FORCE_SCRIPT_NAME = "/chatbot"
+# For app-level static files (e.g., chat/static/chat/logo.png)
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
+
+# For subpath deployment (Nginx SCRIPT_NAME)
+FORCE_SCRIPT_NAME = os.getenv("FORCE_SCRIPT_NAME", "/chatbot")
 USE_X_FORWARDED_HOST = True
