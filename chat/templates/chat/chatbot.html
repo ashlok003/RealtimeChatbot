@@ -1,53 +1,114 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Bloomingden</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <style>
-        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
-        .chat-container { max-width: 500px; margin: 40px auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 24px; }
-        .messages { min-height: 200px; margin-bottom: 16px; }
-        .message { margin: 8px 0; }
-        .user { color: #1976d2; }
-        .bot { color: #388e3c; }
-        form { display: flex; }
-        input[type="text"] { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 8px 16px; margin-left: 8px; background: #1976d2; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
-        button:hover { background: #1565c0; }
+        /* Smooth scrolling */
+        #messages {
+            scroll-behavior: smooth;
+        }
     </style>
 </head>
-<body>
-    <div class="chat-container">
-        <img src="/static/logo.png" alt="Bloomingden logo" style="max-width:120px;display:block;margin:0 auto 12px auto;">
-        <h2>Bloomingden</h2>
-        <div class="messages" id="messages"></div>
-        <form id="chat-form" autocomplete="off">
-            <input type="text" id="question" placeholder="Type your message..." required />
-            <button type="submit">Send</button>
+
+<body class="bg-gray-100">
+
+    <!-- Chat Container -->
+    <div class="max-w-lg mx-auto mt-10 bg-white shadow-lg rounded-2xl border border-gray-200 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="p-5 text-center border-b bg-gradient-to-r from-green-500 to-lime-500">
+            <img src="/static/logo.png" class="w-20 mx-auto mb-2">
+            <h2 class="text-white font-bold text-xl tracking-wide">Bloomingden</h2>
+        </div>
+
+        <!-- Messages Window -->
+        <div id="messages" class="h-96 overflow-y-auto p-4 space-y-3 bg-gray-50">
+            <!-- Messages will appear here -->
+        </div>
+
+        <!-- Input Box -->
+        <form id="chat-form" autocomplete="off"
+              class="flex items-center border-t bg-white p-3 gap-2">
+            
+            <input 
+                id="question"
+                type="text"
+                placeholder="Type your message..."
+                required
+                class="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:ring-2 focus:ring-green-500 focus:outline-none"
+            >
+
+            <button 
+                type="submit"
+                class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl shadow">
+                Send
+            </button>
         </form>
+
     </div>
+
     <script>
-        const form = document.getElementById('chat-form');
-        const messages = document.getElementById('messages');
+        const form = document.getElementById("chat-form");
+        const messages = document.getElementById("messages");
+
+        function addMessage(type, text) {
+            const bubble = document.createElement("div");
+
+            if (type === "user") {
+                bubble.className = "flex justify-end";
+                bubble.innerHTML = `
+                    <div class="bg-blue-600 text-white px-4 py-2 rounded-2xl rounded-br-none max-w-xs shadow">
+                        ${text}
+                    </div>`;
+            } else {
+                bubble.className = "flex justify-start";
+                bubble.innerHTML = `
+                    <div class="bg-gray-200 text-gray-800 px-4 py-2 rounded-2xl rounded-bl-none max-w-xs shadow">
+                        ${text}
+                    </div>`;
+            }
+
+            messages.appendChild(bubble);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
         form.onsubmit = async (e) => {
             e.preventDefault();
-            const question = document.getElementById('question').value;
-            messages.innerHTML += `<div class='message user'><b>You:</b> ${question}</div>`;
-            document.getElementById('question').value = '';
-            // Send to backend
-            const response = await fetch('/chatbot/api/chat/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'accept': 'application/json' },
-                body: JSON.stringify({ user_id: 'webuser', question })
-            });
-            if (response.ok) {
-                const data = await response.json();
-                messages.innerHTML += `<div class='message bot'><b>Bot:</b> ${data.answer || JSON.stringify(data)}</div>`;
-            } else {
-                messages.innerHTML += `<div class='message bot'><b>Bot:</b> Error: ${response.status}</div>`;
+
+            const question = document.getElementById("question").value;
+
+            // User message
+            addMessage("user", question);
+            document.getElementById("question").value = "";
+
+            try {
+                const response = await fetch("/chatbot/api/chat/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "accept": "application/json"
+                    },
+                    body: JSON.stringify({
+                        user_id: "webuser",
+                        question: question
+                    })
+                });
+
+                let data = await response.json();
+                const botText = data.answer || JSON.stringify(data);
+
+                addMessage("bot", botText);
+
+            } catch (error) {
+                addMessage("bot", "⚠️ Error communicating with server.");
             }
-            messages.scrollTop = messages.scrollHeight;
         };
     </script>
+
 </body>
 </html>
