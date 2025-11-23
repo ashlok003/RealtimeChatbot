@@ -23,13 +23,12 @@ from chat.views import chatbot_page
 
 
 urlpatterns = [
-    path('chatbot/', include([
-        path('', chatbot_page, name='chatbot-ui-root'),
-        path('admin/', admin.site.urls),
-        path("api/", include("chat.urls")),
-        path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-        path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema")),
-    ])),
+    # Root of the mounted subpath (/chatbot/) serves UI
+    path('', chatbot_page, name='chatbot-ui-root'),
+    path('admin/', admin.site.urls),
+    path("api/", include("chat.urls")),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema")),
 ]
 
 # Serve static files in development
