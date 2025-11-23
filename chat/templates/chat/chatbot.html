@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <title>Bloomingden</title>
 
-    {% load static %}
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -23,8 +22,8 @@
         
         <!-- Header -->
         <div class="p-5 text-center border-b bg-gradient-to-r from-green-500 to-lime-500">
-            <img src="{% static 'chat/bloomingden_icon_bg.jpg' %}" class="w-20 mx-auto mb-2">
-            <h2 class="text-white font-bold text-xl tracking-wide">Blooming Den</h2>
+            <img src="/static/logo.png" class="w-20 mx-auto mb-2">
+            <h2 class="text-white font-bold text-xl tracking-wide">Bloomingden</h2>
         </div>
 
         <!-- Messages Window -->
@@ -57,6 +56,21 @@
         const form = document.getElementById("chat-form");
         const messages = document.getElementById("messages");
 
+        window.addEventListener("beforeunload", () => {
+            localStorage.removeItem("bloomingden_user_id");
+        });
+
+        function getOrCreateUserId() {
+        let uid = localStorage.getItem("bloomingden_user_id");
+
+        if (!uid) {
+            uid = self.crypto.randomUUID();   
+            localStorage.setItem("bloomingden_user_id", uid);
+        }
+
+        return uid;
+    }
+
         function addMessage(type, text) {
             const bubble = document.createElement("div");
 
@@ -88,18 +102,15 @@
             document.getElementById("question").value = "";
 
             try {
-                // Use window.location.pathname to determine the base path for API calls
-                let basePath = window.location.pathname.split("/api/")[0];
-                if (!basePath.endsWith("/")) basePath += "/";
-                const apiUrl = basePath + "api/chat/";
-                const response = await fetch(apiUrl, {
+                const USER_ID = getOrCreateUserId();
+                const response = await fetch("/chatbot/api/chat/", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                         "accept": "application/json"
                     },
                     body: JSON.stringify({
-                        user_id: "webuser",
+                        user_id: USER_ID,
                         question: question
                     })
                 });
@@ -107,7 +118,7 @@
                 let data = await response.json();
                 const botText = data.answer || JSON.stringify(data);
 
-                addMessage("bot", botText);
+                addMessage("bot", botText.replace(/\n/g, "<br>"));
 
             } catch (error) {
                 addMessage("bot", "⚠️ Error communicating with server.");
