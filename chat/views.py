@@ -12,19 +12,13 @@ from .services import (
 )
 
 
-
 class ChatView(APIView):
     @extend_schema(
-        operation_id="chat_post",
-        summary="Chat endpoint (POST)",
         request=ChatRequestSerializer,
         responses={200: ChatRequestSerializer},
-        description="""
-        Chat API for asking questions.
-        
-        **Note:** In production, all API paths are prefixed with `/chatbot`. For example, use `/chatbot/api/chat/` instead of `/api/chat/`.
-        """,
+        description="Chat API for asking questions",
     )
+
     def post(self, request):
         serializer = ChatRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

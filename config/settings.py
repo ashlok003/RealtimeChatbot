@@ -72,8 +72,6 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     'SCHEMA_PATH_PREFIX': '/chatbot',
     'SERVE_ROOT': '/chatbot/api/docs/',
-    'TITLE': 'Chatbot API',
-    'DESCRIPTION': 'All API paths are prefixed with /chatbot. For example, use /chatbot/api/chat/ instead of /api/chat/ in production.',
 }
 
 MIDDLEWARE = [
