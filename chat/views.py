@@ -1,7 +1,9 @@
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from drf_spectacular.utils import extend_schema
+from django.shortcuts import render
 
 from .serializers import ChatRequestSerializer
 from .services import (
@@ -10,6 +12,10 @@ from .services import (
     search_qdrant,
     ask_groq
 )
+
+# Simple chatbot UI view
+def chatbot_page(request):
+    return render(request, 'chat/chatbot.html')
 
 
 class ChatView(APIView):
