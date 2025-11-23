@@ -71,6 +71,7 @@ REST_FRAMEWORK = {
 # drf-spectacular: add /chatbot prefix to all schema paths
 SPECTACULAR_SETTINGS = {
     'SCHEMA_PATH_PREFIX': '/chatbot',
+    'SERVE_ROOT': '/chatbot/api/docs/',
 }
 
 MIDDLEWARE = [
