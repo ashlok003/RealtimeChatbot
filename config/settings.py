@@ -51,6 +51,7 @@ REDIS_DEFAULT_PASS = os.getenv("REDIS_DEFAULT_PASS")
 # Application definition
 
 INSTALLED_APPS = [
+    'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -70,6 +71,7 @@ REST_FRAMEWORK = {
 
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -151,6 +153,8 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
 
-# For subpath deployment (Nginx SCRIPT_NAME)
 FORCE_SCRIPT_NAME = os.getenv("FORCE_SCRIPT_NAME", "/chatbot")
 USE_X_FORWARDED_HOST = True
+
+# CORS: allow credentials for cross-origin cookies/auth
+CORS_ALLOW_CREDENTIALS = True
