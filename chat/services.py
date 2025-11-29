@@ -20,6 +20,7 @@ model = SentenceTransformer(settings.EMBEDDING_MODEL)
 # Groq client
 groq_client = Groq(api_key=settings.GROQ_API_KEY)
 
+PREFIX = "chat:"
 
 
 # REDIS MEMORY
@@ -112,3 +113,47 @@ customer care nothing else
     )
 
     return res.choices[0].message.content
+
+
+
+def get_all_chat_keys():
+    """Return all Redis key-value pairs starting with chat: in parsed JSON format"""
+    cursor = 0
+    result = {}
+
+    while True:
+        cursor, keys = redis_client.scan(cursor, match=f"{PREFIX}*")
+
+        for key in keys:
+            raw_value = redis_client.get(key)
+
+            # Try to parse JSON value
+            try:
+                parsed_value = json.loads(raw_value)
+            except (ValueError, TypeError):
+                # If not JSON, return raw string
+                parsed_value = raw_value
+
+            result[key] = parsed_value
+
+        if cursor == 0:
+            break
+
+    return result
+
+
+def delete_all_chat_keys():
+    """Delete all Redis keys starting with chat:"""
+    cursor = 0
+    keys_to_delete = []
+
+    while True:
+        cursor, keys = redis_client.scan(cursor, match=f"{PREFIX}*")
+        keys_to_delete.extend(keys)
+        if cursor == 0:
+            break
+
+    if keys_to_delete:
+        redis_client.delete(*keys_to_delete)
+
+    return keys_to_delete

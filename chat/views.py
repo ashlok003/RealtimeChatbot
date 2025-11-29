@@ -10,7 +10,9 @@ from .services import (
     get_user_history,
     save_user_history,
     search_qdrant,
-    ask_groq
+    ask_groq,
+    get_all_chat_keys,
+    delete_all_chat_keys,
 )
 
 # Simple chatbot UI view
@@ -31,7 +33,7 @@ class ChatView(APIView):
 
         user_id = serializer.validated_data["user_id"]
         question = serializer.validated_data["question"]
-
+        
         history = get_user_history(user_id)
 
         # Search qdrant
@@ -54,3 +56,22 @@ class ChatHistoryView(APIView):
     def get(self, request, user_id):
         history = get_user_history(user_id)
         return Response({"user_id": user_id, "history": history})
+    
+    
+class RedisDataView(APIView):
+
+    def get(self, request):
+        """Return all Redis keys starting with chat:"""
+        data = get_all_chat_keys()
+        return Response({
+            "count": len(data),
+            "data": data
+        }, status=status.HTTP_200_OK)
+
+    def delete(self, request):
+        """Delete all Redis keys starting with chat:"""
+        deleted_keys = delete_all_chat_keys()
+        return Response({
+            "deleted": len(deleted_keys),
+            "keys": deleted_keys
+        }, status=status.HTTP_200_OK)
