@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <title>Bloomingden</title>
 
@@ -8,123 +8,203 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
-        /* Smooth scrolling */
-        #messages {
-            scroll-behavior: smooth;
-        }
+      /* Smooth scrolling */
+      #messages {
+        scroll-behavior: smooth;
+      }
     </style>
-</head>
+  </head>
 
-<body class="bg-gray-100">
+  <body class="bg-gray-100">
 
+    <div class="w-full flex justify-center mt-6">
+        <button 
+            id="download-json"
+            class="px-4 py-2 bg-white text-green-600 border border-green-400 rounded-lg shadow hover:bg-green-50 transition">
+            Download Chats
+        </button>
+
+        <button 
+            id="clear-json"
+            class="px-4 py-2 bg-white text-green-600 border border-green-400 rounded-lg shadow hover:bg-green-50 transition">
+            Clear Chats
+        </button>
+    </div>
     <!-- Chat Container -->
-    <div class="max-w-lg mx-auto mt-10 bg-white shadow-lg rounded-2xl border border-gray-200 overflow-hidden">
-        
-        <!-- Header -->
-        <div class="p-5 text-center border-b bg-gradient-to-r from-green-500 to-lime-500">
-            <img src="/static/logo.png" class="w-20 mx-auto mb-2">
-            <h2 class="text-white font-bold text-xl tracking-wide">Bloomingden</h2>
-        </div>
+    <div
+      class="max-w-lg mx-auto mt-10 bg-white shadow-lg rounded-2xl border border-gray-200 overflow-hidden"
+    >
 
-        <!-- Messages Window -->
-        <div id="messages" class="h-96 overflow-y-auto p-4 space-y-3 bg-gray-50">
-            <!-- Messages will appear here -->
-        </div>
+      <!-- Header -->
+      <div
+        class="p-5 text-center border-b bg-gradient-to-r from-green-500 to-lime-500"
+      >
+        <img src="/static/logo.png" class="w-20 mx-auto mb-2" />
+        <h2 class="text-white font-bold text-xl tracking-wide">Bloomingden</h2>
+      </div>
 
-        <!-- Input Box -->
-        <form id="chat-form" autocomplete="off"
-              class="flex items-center border-t bg-white p-3 gap-2">
-            
-            <input 
-                id="question"
-                type="text"
-                placeholder="Type your message..."
-                required
-                class="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:ring-2 focus:ring-green-500 focus:outline-none"
-            >
+      <!-- Messages Window -->
+      <div id="messages" class="h-96 overflow-y-auto p-4 space-y-3 bg-gray-50">
+        <!-- Messages will appear here -->
+      </div>
 
-            <button 
-                type="submit"
-                class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl shadow">
-                Send
-            </button>
-        </form>
+      <!-- Input Box -->
+      <form
+        id="chat-form"
+        autocomplete="off"
+        class="flex items-center border-t bg-white p-3 gap-2"
+      >
+        <input
+          id="question"
+          type="text"
+          placeholder="Type your message..."
+          required
+          class="flex-1 px-4 py-2 rounded-xl border border-gray-300 focus:ring-2 focus:ring-green-500 focus:outline-none"
+        />
 
+        <button
+          type="submit"
+          class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl shadow"
+        >
+          Send
+        </button>
+      </form>
     </div>
 
     <script>
-        const form = document.getElementById("chat-form");
-        const messages = document.getElementById("messages");
+      async function downloadChatData() {
+        try {
+          const response = await fetch("chatbot/api/chat/redis/", {
+            method: "GET",
+            headers: { accept: "application/json" },
+          });
 
-        window.addEventListener("beforeunload", () => {
-            localStorage.removeItem("bloomingden_user_id");
-        });
+          const data = await response.json();
 
-        function getOrCreateUserId() {
+          // Convert to JSON string
+          const jsonString = JSON.stringify(data, null, 2);
+
+          // Create a Blob object
+          const blob = new Blob([jsonString], { type: "application/json" });
+
+          // Create file download link
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          const now = new Date();
+          const date = now.toISOString().slice(0, 10);        // YYYY-MM-DD
+          const time = now.toTimeString().split(" ")[0].replace(/:/g, "-"); // HH-MM-SS
+
+          a.download = `bloomingden_chat_history_${date}_${time}.json`;
+          a.click();
+
+          // Cleanup
+          URL.revokeObjectURL(url);
+        } catch (error) {
+          alert("Error downloading chat history");
+        }
+      }
+
+      async function clearChatData() {
+        try {
+
+          const confirmed = confirm("Are you sure you want to clear all chat history? Please make sure to download your chats before proceeding.");
+
+          if (!confirmed) return; // Stop if user cancels
+
+          const response = await fetch("chatbot/api/chat/redis/", {
+            method: "DELETE",
+            headers: { accept: "application/json" },
+          });
+
+          const data = await response.json();
+          console.log(data)
+          alert("Redis cleaned successfully!",data);
+
+        } catch (error) {
+          alert("Error downloading chat history");
+        }
+      }
+
+      // Bind button click
+      document
+        .getElementById("download-json")
+        .addEventListener("click", downloadChatData);
+
+      document
+        .getElementById("clear-json")
+        .addEventListener("click", clearChatData);
+
+      const form = document.getElementById("chat-form");
+      const messages = document.getElementById("messages");
+
+      window.addEventListener("beforeunload", () => {
+        localStorage.removeItem("bloomingden_user_id");
+      });
+
+      function getOrCreateUserId() {
         let uid = localStorage.getItem("bloomingden_user_id");
 
         if (!uid) {
-            uid = self.crypto.randomUUID();   
-            localStorage.setItem("bloomingden_user_id", uid);
+          uid = self.crypto.randomUUID();
+          localStorage.setItem("bloomingden_user_id", uid);
         }
 
         return uid;
-    }
+      }
 
-        function addMessage(type, text) {
-            const bubble = document.createElement("div");
+      function addMessage(type, text) {
+        const bubble = document.createElement("div");
 
-            if (type === "user") {
-                bubble.className = "flex justify-end";
-                bubble.innerHTML = `
+        if (type === "user") {
+          bubble.className = "flex justify-end";
+          bubble.innerHTML = `
                     <div class="bg-blue-600 text-white px-4 py-2 rounded-2xl rounded-br-none max-w-xs shadow">
                         ${text}
                     </div>`;
-            } else {
-                bubble.className = "flex justify-start";
-                bubble.innerHTML = `
+        } else {
+          bubble.className = "flex justify-start";
+          bubble.innerHTML = `
                     <div class="bg-gray-200 text-gray-800 px-4 py-2 rounded-2xl rounded-bl-none max-w-xs shadow">
                         ${text}
                     </div>`;
-            }
-
-            messages.appendChild(bubble);
-            messages.scrollTop = messages.scrollHeight;
         }
 
-        form.onsubmit = async (e) => {
-            e.preventDefault();
+        messages.appendChild(bubble);
+        messages.scrollTop = messages.scrollHeight;
+      }
 
-            const question = document.getElementById("question").value;
+      form.onsubmit = async (e) => {
+        e.preventDefault();
 
-            // User message
-            addMessage("user", question);
-            document.getElementById("question").value = "";
+        const question = document.getElementById("question").value;
 
-            try {
-                const USER_ID = getOrCreateUserId();
-                const response = await fetch("/chatbot/api/chat/", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "accept": "application/json"
-                    },
-                    body: JSON.stringify({
-                        user_id: USER_ID,
-                        question: question
-                    })
-                });
+        // User message
+        addMessage("user", question);
+        document.getElementById("question").value = "";
 
-                let data = await response.json();
-                const botText = data.answer || JSON.stringify(data);
+        try {
+          const USER_ID = getOrCreateUserId();
+          const response = await fetch("chatbot/api/chat/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              accept: "application/json",
+            },
+            body: JSON.stringify({
+              user_id: USER_ID,
+              question: question,
+            }),
+          });
 
-                addMessage("bot", botText.replace(/\n/g, "<br>"));
+          let data = await response.json();
+          const botText = data.answer || JSON.stringify(data);
 
-            } catch (error) {
-                addMessage("bot", "⚠️ Error communicating with server.");
-            }
-        };
+          addMessage("bot", botText.replace(/\n/g, "<br>"));
+        } catch (error) {
+          addMessage("bot", "⚠️ Error communicating with server.");
+        }
+      };
     </script>
-
-</body>
+  </body>
 </html>
