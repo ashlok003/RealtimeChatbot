@@ -34,6 +34,8 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL")
+JINA_URL = os.getenv("JINA_URL")
+JINA_API_KEY = os.getenv("JINA_API_KEY")
 
 
 # Redis
