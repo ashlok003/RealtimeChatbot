@@ -4,9 +4,39 @@ from django.conf import settings
 from qdrant_client import QdrantClient
 from sentence_transformers import SentenceTransformer
 from groq import Groq
+import requests
 
 # Load redis client
 redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
+
+def embed_text(text: str):
+    # Request vector from Jina CLIP model (512-d)
+    
+    headers = {
+    "Content-Type": "application/json",
+    "Authorization": f"Bearer {settings.JINA_API_KEY}"
+    }
+
+
+    payload = {
+        "model": "jina-clip-v2",
+        "input": [{"text": text}]
+    }
+
+    response = requests.post(settings.JINA_URL, headers=headers, json=payload)
+    
+    if response.status_code != 200:
+        print("Jina API Error:", response.text)
+        response.raise_for_status()
+
+    embedding_512 = response.json()["data"][0]["embedding"]
+
+    # Reduce vector dimension from 512 → 384
+    embedding_384 = embedding_512[:384]
+
+    return embedding_384
+
+
 
 # Qdrant
 qdrant = QdrantClient(
@@ -15,7 +45,7 @@ qdrant = QdrantClient(
 )
 
 # Embedding model
-model = SentenceTransformer(settings.EMBEDDING_MODEL)
+# model = SentenceTransformer(settings.EMBEDDING_MODEL)
 
 # Groq client
 groq_client = Groq(api_key=settings.GROQ_API_KEY)
@@ -36,8 +66,9 @@ def save_user_history(user_id, history):
 
 # QDRANT SEARCH
 def search_qdrant(query, limit=3):
-    vector = model.encode(query).tolist()
-
+    # vector = model.encode(query).tolist()
+    vector = embed_text(query)
+    
     result = qdrant.search(
         collection_name=settings.QDRANT_COLLECTION,
         query_vector=vector,
