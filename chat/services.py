@@ -2,7 +2,7 @@ import json
 import redis
 from django.conf import settings
 from qdrant_client import QdrantClient
-from sentence_transformers import SentenceTransformer
+# from sentence_transformers import SentenceTransformer
 from groq import Groq
 import requests
 
